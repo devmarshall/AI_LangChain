@@ -1,0 +1,33 @@
+import streamlit as st
+from langchain.llms import OpenAI
+from langchain.prompts import PromptTemplate
+from langchain.chains import LLMChain
+
+# Set OpenAI API key
+import os
+os.environ["OPENAI_API_KEY"] = "OpenAI-api-key-here"
+
+# Streamlit UI
+st.title("YouTube Script Writer with LangChain")
+topic = st.text_input("Enter your video topic:", "How AI is transforming marketing")
+
+# LangChain setup
+template = """
+You are a professional YouTube script writer.
+Write a compelling and engaging script for a video titled: "{title}".
+Make sure the script includes:
+- A hook
+- Introduction
+- Main content with 3 key points
+- Conclusion with a call to action
+"""
+
+prompt = PromptTemplate(input_variables=["title"], template=template)
+llm = OpenAI(temperature=0.7)
+chain = LLMChain(llm=llm, prompt=prompt)
+
+if st.button("Generate Script"):
+    with st.spinner("Writing your script..."):
+        script = chain.run(title=topic)
+        st.subheader("Generated Script")
+        st.write(script)
